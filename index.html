@@ -29,7 +29,7 @@
     .tag { font-size: 11px; letter-spacing: 0.08em; color: var(--teal); font-weight: 800; }
     .hero h2 { margin: 6px 0 4px; font-size: 20px; }
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0; word-break: break-word; }
-    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer; background: var(--accent); color: #05111a; margin-top: 10px; }
+    .btn { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer; background: var(--accent); color: #05111a; margin-top: 10px; display: block; text-align: center; text-decoration: none; }
     .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
     .btn.sol { background: linear-gradient(90deg, #9945ff, #14f195); color: #061018; }
     .btn.ton { background: #0098ea; color: #fff; }
@@ -44,7 +44,7 @@
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid #1e283c; }
     .row:last-child { border-bottom: 0; padding-bottom: 0; }
     .btn-group { display: flex; gap: 6px; flex-shrink: 0; }
-    .mini-btn { border: 0; border-radius: 10px; padding: 8px 11px; font-weight: 800; background: var(--accent); color: #061414; cursor: pointer; white-space: nowrap; font-size: 12px; }
+    .mini-btn { border: 0; border-radius: 10px; padding: 8px 11px; font-weight: 800; background: var(--accent); color: #061414; cursor: pointer; white-space: nowrap; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; }
     .mini-btn.verify { background: var(--teal); color: #051614; }
     .mini-btn.done { background: #1e293b; color: #34d399; }
     .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -85,8 +85,8 @@
         <p class="muted">Complete Telegram, Twitter (X), and YouTube verification to unlock 24h Check-in &amp; Referrals.</p>
         <button class="btn" data-tab="earn">Go to Verified Tasks</button>
         <div class="grid-2" style="margin-top:8px;margin-bottom:0;">
-          <button class="btn secondary" style="margin-top:0;" id="btnOpenOutside">Open Outside Bot</button>
-          <button class="btn secondary" style="margin-top:0;" id="btnOpenBot">Open Bot Chat</button>
+          <a class="btn secondary" style="margin-top:0;" href="https://etm-mini.vercel.app/" target="_blank" rel="noopener noreferrer">Open Outside Bot</a>
+          <a class="btn secondary" style="margin-top:0;" href="https://t.me/etmminibot" target="_blank" rel="noopener noreferrer">Open Bot Chat</a>
         </div>
       </div>
 
@@ -134,7 +134,7 @@
             <div class="status-note" id="st_telegram">Locked / Not started</div>
           </div>
           <div class="btn-group">
-            <button class="mini-btn" id="open_telegram">Open</button>
+            <a class="mini-btn" id="open_telegram" href="https://t.me/ETMminiofficial" target="_blank" rel="noopener noreferrer">Open</a>
             <button class="mini-btn verify" id="verify_telegram" disabled>Verify</button>
           </div>
         </div>
@@ -146,7 +146,7 @@
             <div class="status-note" id="st_twitter">Locked / Not started</div>
           </div>
           <div class="btn-group">
-            <button class="mini-btn" id="open_twitter">Open</button>
+            <a class="mini-btn" id="open_twitter" href="https://x.com/ETMdengt" target="_blank" rel="noopener noreferrer">Open</a>
             <button class="mini-btn verify" id="verify_twitter" disabled>Verify</button>
           </div>
         </div>
@@ -158,7 +158,7 @@
             <div class="status-note" id="st_youtube">Locked / Not started</div>
           </div>
           <div class="btn-group">
-            <button class="mini-btn" id="open_youtube">Open</button>
+            <a class="mini-btn" id="open_youtube" href="https://www.youtube.com/@ETMMiniOfficial" target="_blank" rel="noopener noreferrer">Open</a>
             <button class="mini-btn verify" id="verify_youtube" disabled>Verify</button>
           </div>
         </div>
@@ -192,7 +192,8 @@
       <div class="card">
         <div class="step-chip">TON Wallet</div>
         <h3 style="margin:0 0 6px;">TON Connect / Address</h3>
-        <input id="tonManualInput" placeholder="Paste TON address (UQ... or EQ...)" />
+        <div id="ton-connect-btn"></div>
+        <input id="tonManualInput" placeholder="Paste TON address (UQ... or EQ...)" style="margin-top:8px;" />
         <button class="btn ton" id="saveTonBtn">Save TON Wallet</button>
         <div class="wallet-box" id="tonAddressBox">TON Wallet: Not connected</div>
       </div>
@@ -214,7 +215,7 @@
         <div class="row"><div><strong>Snapshot (+60d)</strong><div class="muted">Mar 3, 2027 &bull; 15:00 UTC</div></div><span class="warn">Pending</span></div>
         <div class="row"><div><strong>Listing (+7d)</strong><div class="muted">Mar 10, 2027 &bull; 12:00 UTC</div></div><span class="muted">Scheduled</span></div>
         <p class="muted" id="tgeCountdown" style="margin-top:10px;"></p>
-        <button class="btn secondary" id="btnOpenOutside2">Open in External Browser</button>
+        <a class="btn secondary" href="https://etm-mini.vercel.app/" target="_blank" rel="noopener noreferrer">Open in External Browser</a>
       </div>
     </section>
   </div>
@@ -283,13 +284,6 @@
         toast._t = setTimeout(() => { el.style.display = "none"; }, 2400);
       }
 
-      function openUrl(url) {
-        try {
-          if (tg && u && typeof tg.openLink === "function") { tg.openLink(url); return; }
-        } catch (_) {}
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-
       function save() {
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
         render();
@@ -335,14 +329,14 @@
             st.textContent = "Completed";
             st.style.color = "#34d399";
           } else if (state.opened[id]) {
-            openBtn.style.display = "inline-block";
+            openBtn.style.display = "inline-flex";
             verifyBtn.disabled = false;
             verifyBtn.className = "mini-btn verify";
             verifyBtn.textContent = "Verify";
             st.textContent = "Ready to verify";
             st.style.color = "#fbbf24";
           } else {
-            openBtn.style.display = "inline-block";
+            openBtn.style.display = "inline-flex";
             verifyBtn.disabled = true;
             verifyBtn.className = "mini-btn verify";
             verifyBtn.textContent = "Verify";
@@ -378,9 +372,4 @@
           ? "Unlocked: 1 ETM per referral + tier bonuses."
           : "Locked: verify all 3 tasks to unlock referral rewards.";
 
-        document.getElementById("stepHeading").textContent = !verified
-          ? ("Step 1/3: Verify Tasks (" + done + "/3)")
-          : (state.lastCheckIn === 0 || rem <= 0 ? "Step 2/3: Claim Daily 2.5 ETM" : "Step 3/3: Invite & Milestones");
-
-        document.getElementById("milestones").innerHTML = MILESTONES.map((m) => {
-          const ok = verified && state.claimedMilest
+        document.getElementById("stepHeading").textContent = !veri
