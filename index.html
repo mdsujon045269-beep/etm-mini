@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ETM Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
     :root {
       --bg: #07090f;
@@ -25,26 +26,26 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
     .topbar {
       position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 12px 14px;
       background: rgba(7, 9, 15, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid #192235;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; min-width: 0; }
     .logo-dot {
-      width: 32px; height: 32px; border-radius: 999px;
+      width: 32px; height: 32px; border-radius: 999px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--accent), var(--teal));
       display: grid; place-items: center; color: #061018; font-weight: 900;
     }
-    .pill-row { display: flex; align-items: center; gap: 8px; }
+    .pill-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .pill {
       background: var(--card); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
     }
     .container { padding: 14px; max-width: 540px; margin: 0 auto; }
     .hero {
@@ -54,13 +55,15 @@
     }
     .tag { font-size: 11px; letter-spacing: 0.08em; color: var(--teal); font-weight: 800; }
     .hero h2 { margin: 6px 0 4px; font-size: 20px; }
-    .muted { color: var(--muted); font-size: 13px; margin: 4px 0; }
+    .muted { color: var(--muted); font-size: 13px; margin: 4px 0; word-break: break-word; }
     .btn {
       width: 100%; border: 0; border-radius: 12px; padding: 12px 14px;
       font-weight: 800; font-size: 14px; cursor: pointer;
       background: var(--accent); color: #05111a; margin-top: 10px;
     }
     .btn.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.ton { background: #0098ea; color: #fff; }
+    .btn.sol { background: linear-gradient(90deg, #9945ff, #14f195); color: #061018; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -100,13 +103,13 @@
     .tab-pane.active { display: block; }
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      background: #0c101a; border-top: 1px solid #1d273b; padding: 6px 4px 10px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #0c101a; border-top: 1px solid #1d273b; padding: 6px 2px 10px;
     }
     .nav-btn {
       background: transparent; border: 0; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; cursor: pointer;
+      font-size: 10px; font-weight: 700; cursor: pointer;
     }
     .nav-btn.active { color: var(--accent); }
     .step-chip {
@@ -114,19 +117,24 @@
       background: rgba(56, 189, 248, 0.14); color: var(--accent);
       font-size: 12px; font-weight: 800; margin-bottom: 8px;
     }
+    .wallet-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; color: var(--teal); margin-top: 8px;
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">
       <div class="logo-dot">E</div>
-      <div>
+      <div style="min-width:0;">
         <div>ETM App</div>
-        <div class="muted" id="userSub" style="margin:0;font-size:11px;">Loading...</div>
+        <div class="muted" id="userSub" style="margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading...</div>
       </div>
     </div>
     <div class="pill-row">
-      <div class="pill">SOL • 500M</div>
+      <div class="pill">TON + SOL</div>
       <div class="pill" id="topBal">0 ETM</div>
     </div>
   </div>
@@ -135,10 +143,11 @@
     <!-- HOME TAB -->
     <section id="tab-home" class="tab-pane active">
       <div class="hero">
-        <div class="tag">SOLANA ECOSYSTEM • STEP-BY-STEP</div>
+        <div class="tag">TON + SOLANA ECOSYSTEM • STEP-BY-STEP</div>
         <h2 id="stepHeading">Step 1/3: Complete 3 Tasks</h2>
-        <p class="muted">24 ঘণ্টায় একবার <strong>2.5 ETM</strong> চেক-ইন, রেফার প্রতি <strong>1 ETM</strong> ও মাইলস্টোন বোনাস।</p>
+        <p class="muted">2.5 ETM every 24h check-in, 1 ETM per referral, and tiered milestone bonuses.</p>
         <button class="btn" id="heroActionBtn" onclick="switchTab('earn')">Start Step 1: Tasks</button>
+        <button class="btn secondary" onclick="copyExternalUrl()">Copy External Browser Link</button>
       </div>
 
       <div class="grid-2">
@@ -160,10 +169,10 @@
           <div class="tile-title">Referrals</div>
           <div class="tile-sub" id="homeRefSub">0 invited</div>
         </button>
-        <button class="tile" onclick="switchTab('tokenomics')">
-          <div class="icon-box" style="background:var(--gold);">500M</div>
-          <div class="tile-title">Supply</div>
-          <div class="tile-sub">ETM Tokenomics</div>
+        <button class="tile" onclick="switchTab('wallet')">
+          <div class="icon-box" style="background:var(--accent);">W</div>
+          <div class="tile-title">Wallets</div>
+          <div class="tile-sub" id="homeWalletSub">TON & SOL</div>
         </button>
         <button class="tile" onclick="switchTab('friends')">
           <div class="icon-box" style="background:var(--green);">M</div>
@@ -179,21 +188,21 @@
             <strong>Daily reward (24h)</strong>
             <div class="muted" id="homeCheckSub">Ready: +2.5 ETM</div>
           </div>
-          <span class="ok">Open ›</span>
+          <span class="ok">Open &rsaquo;</span>
         </div>
         <div class="row" onclick="switchTab('earn')" style="cursor:pointer;">
           <div>
             <strong>3 Tasks (Token, X, Telegram)</strong>
             <div class="muted">Total: +2.5 ETM</div>
           </div>
-          <span class="ok">Open ›</span>
+          <span class="ok">Open &rsaquo;</span>
         </div>
-        <div class="row" onclick="switchTab('friends')" style="cursor:pointer;">
+        <div class="row" onclick="switchTab('wallet')" style="cursor:pointer;">
           <div>
-            <strong>Invite friends</strong>
-            <div class="muted">+1 ETM per referral + milestones</div>
+            <strong>Connect TON &amp; Solana Wallets</strong>
+            <div class="muted" id="homeWalletRow">Not connected</div>
           </div>
-          <span class="ok">Open ›</span>
+          <span class="ok">Open &rsaquo;</span>
         </div>
       </div>
     </section>
@@ -201,7 +210,7 @@
     <!-- EARN TAB -->
     <section id="tab-earn" class="tab-pane">
       <div class="card">
-        <div class="step-chip">Step 1 • 3 Tasks</div>
+        <div class="step-chip">Step 1 &bull; 3 Tasks</div>
         <div class="row">
           <div>
             <strong>Token Task</strong>
@@ -226,7 +235,7 @@
       </div>
 
       <div class="card">
-        <div class="step-chip">Step 2 • 24h Daily Check-in</div>
+        <div class="step-chip">Step 2 &bull; 24h Daily Check-in</div>
         <h3 style="margin:0 0 6px;">Claim 2.5 ETM Every 24 Hours</h3>
         <p class="muted" id="timerText">Ready to claim 2.5 ETM</p>
         <button class="btn" id="checkinBtn" onclick="dailyCheckIn()">Daily Check-in (+2.5 ETM)</button>
@@ -236,9 +245,9 @@
     <!-- FRIENDS TAB -->
     <section id="tab-friends" class="tab-pane">
       <div class="card">
-        <div class="step-chip">Step 3 • Invite & Milestones</div>
-        <h3 style="margin:0 0 4px;">Referrals: <span id="refCount">0</span> • +1 ETM each</h3>
-        <p class="muted">বন্ধু জয়েন করলে প্রতি রেফারে ১ ETM এবং নিচের মাইলস্টোন বোনাস আনলক হবে।</p>
+        <div class="step-chip">Step 3 &bull; Invite &amp; Milestones</div>
+        <h3 style="margin:0 0 4px;">Referrals: <span id="refCount">0</span> &bull; +1 ETM each</h3>
+        <p class="muted">Share your referral link to earn 1 ETM per invite and unlock tier bonuses.</p>
         <input id="refLink" readonly />
         <button class="btn" onclick="copyRef()">Copy Invite Link</button>
         <button class="btn secondary" onclick="simulateRef()">Test +1 Referral (Demo)</button>
@@ -250,33 +259,62 @@
       </div>
     </section>
 
+    <!-- WALLET TAB -->
+    <section id="tab-wallet" class="tab-pane">
+      <div class="card">
+        <div class="step-chip">TON Wallet</div>
+        <h3 style="margin:0 0 6px;">TON Connect</h3>
+        <p class="muted">Connect Tonkeeper, Telegram Wallet, or any TON Connect wallet.</p>
+        <div id="ton-connect-btn"></div>
+        <div class="wallet-box" id="tonAddressBox">TON Wallet: Not connected</div>
+      </div>
+
+      <div class="card">
+        <div class="step-chip">Solana Wallet</div>
+        <h3 style="margin:0 0 6px;">Phantom / Solflare / Manual Address</h3>
+        <p class="muted">Works inside Telegram, in-app wallet browsers, and external Chrome/Safari.</p>
+        <button class="btn sol" onclick="connectSolanaWallet()">Connect Solana Wallet</button>
+        <input id="solManualInput" placeholder="Or paste Solana public address (Base58)" style="margin-top:10px;" />
+        <button class="btn secondary" onclick="saveManualSolana()">Save Solana Address</button>
+        <div class="wallet-box" id="solAddressBox">Solana Wallet: Not connected</div>
+      </div>
+    </section>
+
     <!-- TOKENOMICS TAB -->
     <section id="tab-tokenomics" class="tab-pane">
       <div class="card">
         <h3 style="margin:0 0 8px;">ETM Tokenomics</h3>
-        <p class="muted">Network: Solana</p>
+        <p class="muted">Networks: TON &amp; Solana</p>
         <p class="muted">Total Supply: <strong>500,000,000 ETM</strong></p>
-        <p class="muted">Milestone Tiers: 3→1.5, 5→3.5, 10→5, 25→12.5, 50→32, 100→60, 500→250 ETM.</p>
-        <p class="muted">Note: Production airdrop & referral counts require backend/database verification.</p>
+        <p class="muted">Milestone Tiers: 3&rarr;1.5, 5&rarr;3.5, 10&rarr;5, 25&rarr;12.5, 50&rarr;32, 100&rarr;60, 500&rarr;250 ETM.</p>
+        <p class="muted">External Access: Enabled at <code>https://etm-mini.vercel.app/</code></p>
       </div>
     </section>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠<span>Home</span></button>
-    <button class="nav-btn" data-tab="earn" onclick="switchTab('earn')">⚡<span>Earn</span></button>
-    <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')">👥<span>Friends</span></button>
-    <button class="nav-btn" data-tab="tokenomics" onclick="switchTab('tokenomics')">💎<span>Token</span></button>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">&#127968;<span>Home</span></button>
+    <button class="nav-btn" data-tab="earn" onclick="switchTab('earn')">&#9889;<span>Earn</span></button>
+    <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')">&#128101;<span>Friends</span></button>
+    <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')">&#128091;<span>Wallet</span></button>
+    <button class="nav-btn" data-tab="tokenomics" onclick="switchTab('tokenomics')">&#128142;<span>Token</span></button>
   </nav>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    tg?.ready(); tg?.expand();
+    const isTelegram = Boolean(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (_) {}
+    }
+
     const u = tg?.initDataUnsafe?.user;
-    const uid = u?.id ? String(u.id) : "guest";
-    document.getElementById("userSub").textContent = u ? `@${u.username || u.first_name}` : "Web Preview";
+    const uid = u?.id ? String(u.id) : "external_guest";
+    document.getElementById("userSub").textContent = u
+      ? `@${u.username || u.first_name}`
+      : "External Browser Mode";
 
     const BOT_USERNAME = "etmminibot";
+    const APP_URL = "https://etm-mini.vercel.app/";
     document.getElementById("refLink").value = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
 
     const MILESTONES = [
@@ -289,14 +327,30 @@
       { count: 500, reward: 250 },
     ];
 
-    const KEY = `etm_v2_${uid}`;
+    const KEY = `etm_v3_${uid}`;
     const state = Object.assign({
       baseTokens: 0,
       tasks: { token: false, twitter: false, telegram: false },
       lastCheckIn: 0,
       refs: 0,
-      claimedMilestones: []
+      claimedMilestones: [],
+      tonAddress: "",
+      solAddress: ""
     }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+
+    function notify(msg) {
+      if (isTelegram && tg?.showAlert) {
+        try { tg.showAlert(msg); return; } catch (_) {}
+      }
+      alert(msg);
+    }
+
+    function openExternal(url) {
+      if (isTelegram && tg?.openLink) {
+        try { tg.openLink(url); return; } catch (_) {}
+      }
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
 
     function save() {
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -318,7 +372,7 @@
     function completeTask(id, url) {
       if (state.tasks[id]) return;
       state.tasks[id] = true;
-      tg?.openLink?.(url);
+      openExternal(url);
       save();
     }
 
@@ -340,11 +394,62 @@
       save();
     }
 
+    function copyText(text, label) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      notify(label);
+    }
+
     function copyRef() {
-      const el = document.getElementById("refLink");
-      el.select();
-      navigator.clipboard?.writeText(el.value);
-      tg?.showAlert?.("Referral link copied!");
+      copyText(document.getElementById("refLink").value, "Referral link copied!");
+    }
+
+    function copyExternalUrl() {
+      copyText(APP_URL, "External link copied: " + APP_URL);
+    }
+
+    async function connectSolanaWallet() {
+      const provider = window.phantom?.solana || window.solflare || window.solana;
+      if (provider?.connect) {
+        try {
+          const res = await provider.connect();
+          const pubkey = res?.publicKey?.toString() || provider.publicKey?.toString() || "";
+          if (pubkey) {
+            state.solAddress = pubkey;
+            save();
+            notify("Solana wallet connected!");
+            return;
+          }
+        } catch (_) {}
+      }
+      const deepLink = `https://phantom.app/ul/browse/${encodeURIComponent(APP_URL)}?ref=${encodeURIComponent(APP_URL)}`;
+      openExternal(deepLink);
+    }
+
+    function saveManualSolana() {
+      const val = document.getElementById("solManualInput").value.trim();
+      if (val.length < 32) {
+        notify("Please enter a valid Solana public address.");
+        return;
+      }
+      state.solAddress = val;
+      save();
+      notify("Solana address saved!");
+    }
+
+    function initTonConnect() {
+      if (!window.TON_CONNECT_UI?.TonConnectUI) return;
+      try {
+        const tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: `${APP_URL}tonconnect-manifest.json`,
+          buttonRootId: "ton-connect-btn"
+        });
+        tonConnectUI.onStatusChange((wallet) => {
+          state.tonAddress = wallet?.account?.address || "";
+          save();
+        });
+      } catch (_) {}
     }
 
     function render() {
@@ -384,26 +489,4 @@
       const heroBtn = document.getElementById("heroActionBtn");
       if (doneTasks < 3) {
         heading.textContent = `Step 1/3: Complete Tasks (${doneTasks}/3)`;
-        heroBtn.textContent = "Go to Step 1: Tasks";
-        heroBtn.onclick = () => switchTab("earn");
-      } else if (state.lastCheckIn === 0 || rem <= 0) {
-        heading.textContent = "Step 2/3: Claim Daily 2.5 ETM";
-        heroBtn.textContent = "Go to Step 2: Check-in";
-        heroBtn.onclick = () => switchTab("earn");
-      } else {
-        heading.textContent = "Step 3/3: Invite & Unlock Milestones";
-        heroBtn.textContent = "Go to Step 3: Referrals";
-        heroBtn.onclick = () => switchTab("friends");
-      }
-
-      document.getElementById("milestones").innerHTML = MILESTONES.map(m => {
-        const unlocked = state.claimedMilestones.includes(m.count);
-        return `<div class="row"><span>${m.count} Referrals</span><span class="${unlocked ? "ok" : "muted"}">${unlocked ? "Unlocked +" : "+"}${m.reward} ETM</span></div>`;
-      }).join("");
-    }
-
-    render();
-    setInterval(render, 60000);
-  </script>
-</body>
-</html>
+        heroBtn.textCo
