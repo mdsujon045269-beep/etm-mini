@@ -1,1 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETM Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b0f1a; color: #fff; margin: 0; padding: 20px; }
+    .card { background: #141b2d; border: 1px solid #26324d; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    button { width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #5eead4; color: #0b0f1a; font-weight: 700; cursor: pointer; }
+    .muted { color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ETM Mini App</h2>
+    <p class="muted">Solana • 500M Supply • Quests & Points</p>
+    <p id="user">Loading Telegram user...</p>
+    <p>Points: <strong id="pts">0</strong></p>
+    <button onclick="checkIn()">Daily Check-in (+50)</button>
+  </div>
+  <div class="card">
+    <h3>Tokenomics</h3>
+    <p class="muted">Total Supply: 500,000,000 ETM. Snapshot & anti-bot rules apply before claim.</p>
+  </div>
+  <script>
+    const tg = window.Telegram?.WebApp;
+    tg?.ready(); tg?.expand();
+    const u = tg?.initDataUnsafe?.user;
+    document.getElementById("user").textContent = u ? `User: ${u.first_name} (@${u.username || "no_username"})` : "Opened outside Telegram";
+    let pts = Number(localStorage.getItem("etm_pts") || 0);
+    document.getElementById("pts").textContent = pts;
+    function checkIn() {
+      pts += 50;
+      localStorage.setItem("etm_pts", pts);
+      document.getElementById("pts").textContent = pts;
+    }
+  </script>
+</body>
+</html>
 
